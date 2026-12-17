@@ -95,15 +95,65 @@ class Category:
         return transaction_history
 
 
-food = Category("food")
-goon = Category("goon")
-food.deposit(800, "SOmething more")
-food.deposit(8999.023, "drugs")
-_ = food.withdraw(302, "meds")
-_ = food.withdraw(123, "goed")
-_ = food.transfer(1000, goon)
+def create_spend_chart(categories: list["Category"]):
+    total_expenditure: float = 0
+    category_expenses: list[float] = []
+    category_names: list[str] = [i.name for i in categories]
+    longest_name_length: int = max(len(i) for i in category_names)
+    chart: str = ""
+
+    for objs in categories:
+        current_expense: float = 0
+        for expense in objs.ledger:
+            if expense["amount"] < 0:
+                current_expense += expense["amount"] * -1
+        category_expenses.append(current_expense)
+
+    total_expenditure = sum(category_expenses)
+    category_expense_percentage: list[int] = [
+        (floor(i / total_expenditure * 100)) for i in category_expenses
+    ]
+
+    chart += "Percentage spent by category"
+
+    for i in range(100, -1, -10):
+        if i == 0:
+            chart += f"\n  {i}| "
+        elif i == 100:
+            chart += "\n100| "
+        else:
+            chart += f"\n {i}| "
+
+        for j in category_expense_percentage:
+            if j >= i:
+                chart += "o  "
+            else:
+                chart += "   "
+
+    chart += "\n    -" + "---" * len(category_expense_percentage)
+    for i in range(longest_name_length):
+        chart += "\n"
+        chart += " " * 5
+        for j in category_names:
+            if len(j) > i:
+                chart += f"{j[i]}  "
+            else:
+                chart += " " * 3
+
+    return chart
+
+
+food = Category("Food")
+meds = Category("Clothing")
+guns = Category("Auto")
+food.deposit(800, "Pocket Money")
+food.deposit(8999.023, "More Pocket Money")
+guns.deposit(1000, "Laser Funds")
+_ = guns.withdraw(123, "pellets")
+_ = guns.withdraw(223, "More pellets")
+_ = food.withdraw(302, "bread")
+_ = food.withdraw(123, "butter")
+_ = food.transfer(1000, meds)
+_ = meds.transfer(100, food)
 print(food)
-
-
-def create_spend_chart(categories):
-    pass
+print(create_spend_chart([food, guns, meds]))
